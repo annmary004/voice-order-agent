@@ -1,0 +1,13 @@
+{
+  "builds": [
+    {"src": "vercel-api.js", "use": "@vercel/node"},
+    {"src": "index.html", "use": "@vercel/static"},
+    {"src": "app.js", "use": "@vercel/static"},
+    {"src": "style.css", "use": "@vercel/static"}
+  ],
+  "routes": [
+    {"src": "/api/(menu|order)", "dest": "/vercel-api.js?endpoint=$1"},
+    {"src": "/", "dest": "/index.html"},
+    {"handle": "filesystem"}
+  ]
+}
