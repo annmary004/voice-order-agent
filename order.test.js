@@ -17,6 +17,21 @@ test('assessment sample matches exactly', () => {
   assert.deepEqual(processTurn(sample).order, expected);
 });
 
+test('natural confirmation replies confirm the existing order', () => {
+  const {state} = processTurn(sample);
+  for (const text of ['yes confirm', 'Yes, please confirm my order.', 'Okay, place the order', 'yes confirm cheyyu', 'ശരി, ഓർഡർ ഉറപ്പിക്കൂ']) {
+    const result = processTurn(text, state);
+    assert.deepEqual(result.order, {...expected, intent: 'confirm_order', status: 'confirmed'}, text);
+  }
+  assert.deepEqual(processTurn('no not yet', state).state, state);
+  assert.deepEqual(processTurn("don't confirm the order", state).state, state);
+  assert.equal(processTurn('yes confirm').order.intent, 'clarify_order');
+  const pending = processTurn('change chicken biryani quantity', state).state;
+  assert.equal(processTurn('yes confirm', pending).order.intent, 'clarify_order');
+  assert.equal(processTurn('three', processTurn('yes confirm', pending).state).order.items[0].quantity, 3);
+  assert.equal(processTurn('yes confirm pizza', state).order.status, 'pending_confirmation');
+});
+
 test('Malayalam and Manglish share conversational memory', () => {
   const first = processTurn('എനിക്ക് രണ്ട് ചിക്കൻ ബിരിയാണി വേണം');
   assert.equal(first.order.items[0].quantity, 2);

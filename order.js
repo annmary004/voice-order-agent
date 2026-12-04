@@ -37,7 +37,10 @@ const spices = [
 const remove = /\b(?:remove|delete|drop|venda|ozhivakku|cancel)\b|ഒഴിവാക്ക|നീക്ക|വേണ്ട/u;
 const modify = /\b(?:make|change|set|modify|update|increase|decrease|aakku|akkuka|maattu)\b|ആക്ക|മാറ്റ|കൂട്ട|കുറയ്ക്ക/u;
 const add = /\b(?:add|include|koodi|koode|cherkku|venam|want|need|get)\b|ചേർക്ക|കൂടി|വേണം/u;
-const confirm = /^(?:yes|yes please|confirm|confirm it|confirm order|confirm my order|place order|place the order|okay|ok|shari|ശരി|ഉറപ്പിക്കൂ)$/u;
+const affirmative = /^(?:yes|yeah|yep|okay|ok|sure|shari)(?: please)?$/u;
+const confirm = /^(?:(?:yes|yeah|yep|okay|ok|sure|shari) )?(?:please )?(?:(?:confirm|place)(?: it| (?:(?:my|the|this) )?order)?|go ahead|confirm cheyyu|confirm cheyyuka)(?: please)?$/u;
+const confirmMalayalam = /^(?:ശരി|അതെ|(?:ശരി |അതെ )?(?:ഓർഡർ )?(?:ഉറപ്പിക്കൂ|ഉറപ്പിക്കുക|കൺഫേം ചെയ്യൂ|കൺഫേം ചെയ്യുക|confirm))$/u;
+const decline = /^(?:no(?: thanks| thank you| not (?:now|yet))?|not (?:now|yet)|(?:do not|don t) (?:confirm|place)(?: it| (?:(?:my|the|this) )?order)?|confirm venda|ഇപ്പോൾ വേണ്ട|ഇപ്പോ വേണ്ട|ഉറപ്പിക്കേണ്ട)$/u;
 const review = /^(?:show (?:my |the )?order|what(?: is| s) (?:in )?my order|cart|order summary|ഓർഡർ കാണിക്കൂ|order kaanikkuka)$/u;
 const filler = new Set(tokenize('i me my can could would you please want would like to add order need give get include some a an of the make change set modify update increase decrease remove delete drop cancel it that this them all quantity by more another less spicy spice low mild medium moderate high extra very without no not chilli eriv erivu kurachu kurach kurakka kurakkuka nalla venga venda venam enikku enikk enik koodi koode aakku akkuka aaki maattu ozhivakku cherkku biryani biriyani ones thanks thank and please എനിക്ക് എനിക്കു ഒരു വേണം കൂടി ചേർക്കൂ ചേർക്കുക തരൂ അത് ഇത് ആക്കൂ ആക്കുക മാറ്റൂ മാറ്റുക ഒഴിവാക്കൂ ഒഴിവാക്കുക നീക്കൂ വേണ്ട എരിവ് കുറച്ച് കുറയ്ക്കൂ കുറയ്ക്കുക കുറയ്ക്കണം കൂട്ടൂ കൂട്ടുക കൂട്ടണം ഇടത്തരം ബിരിയാണി എണ്ണം മാത്രം'));
 const allItems = /\b(?:all|everything|whole order)\b|എല്ലാം/u;
@@ -83,10 +86,18 @@ export function processTurn(raw, current = emptyOrder(), locale = 'en-IN') {
       current.items.map(item => `${item.quantity} ${item.name}`).join(', ') || 'ഓർഡർ ശൂന്യമാണ്.'
     ));
   }
-  if (confirm.test(words)) {
+  if (affirmative.test(words) || confirm.test(words) || confirmMalayalam.test(words)) {
     if (current.pending) return clarify('Please answer the previous question before confirming.', 'ഉറപ്പിക്കുന്നതിന് മുമ്പ് കഴിഞ്ഞ ചോദ്യത്തിന് മറുപടി നൽകൂ.', current.pending);
     if (!current.items.length) return clarify('What would you like to order?', 'എന്താണ് ഓർഡർ ചെയ്യേണ്ടത്?');
     return response('confirm_order', say('Your order is confirmed.', 'ഓർഡർ ഉറപ്പിച്ചു.'), {...current, status: 'confirmed'});
+  }
+  if (decline.test(words)) {
+    return response('review_order', say(
+      current.status === 'pending_confirmation' ? 'I’ll keep your order open. You can change it or confirm when you’re ready.' :
+        current.status === 'confirmed' ? 'Your order is already confirmed.' : 'Okay. Tell me what you’d like when you’re ready.',
+      current.status === 'pending_confirmation' ? 'ഓർഡർ ഇപ്പോൾ ഉറപ്പിക്കുന്നില്ല. തയ്യാറാകുമ്പോൾ മാറ്റുകയോ ഉറപ്പിക്കുകയോ ചെയ്യാം.' :
+        current.status === 'confirmed' ? 'ഓർഡർ നേരത്തേ ഉറപ്പിച്ചു.' : 'ശരി. തയ്യാറാകുമ്പോൾ എന്താണ് വേണ്ടതെന്ന് പറയൂ.'
+    ));
   }
   if (current.pending && tokenize(sentence).length === 1 && parseQuantity(words) !== undefined) {
     return processTurn(current.pending.replace('{quantity}', words), {...current, pending: ''}, locale);
