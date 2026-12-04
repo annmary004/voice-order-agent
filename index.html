@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A multilingual voice assistant for building a food order.">
+  <title>Voice Order Agent</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top"><div class="shell brand">Voice Order Agent</div></header>
+  <main class="shell">
+    <h1>What are you hungry for?</h1>
+    <p class="intro">Build your order in English, Malayalam, or Manglish.</p>
+    <div class="grid">
+      <section class="panel">
+        <div class="row"><h2>Conversation</h2><button id="reset" type="button" class="quiet">New order</button></div>
+        <div id="log" class="log" role="log" aria-label="Conversation history">
+          <p class="bubble">Tell me what you'd like to order.</p>
+        </div>
+        <form id="form">
+          <div class="row controls">
+            <label>Voice language
+              <select id="locale">
+                <option value="en-IN">English</option>
+                <option value="ml-IN">Malayalam</option>
+                <option value="mixed">Manglish</option>
+              </select>
+            </label>
+            <button id="mic" type="button" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg> <span>Speak</span></button>
+          </div>
+          <label for="transcript">Transcript</label>
+          <textarea id="transcript" rows="3" maxlength="500" placeholder="Say or type your order" required></textarea>
+          <div id="notice" role="status"></div>
+          <div class="row"><button id="sample" type="button" class="quiet">Try sample</button><button id="send" type="submit">Send order</button></div>
+        </form>
+      </section>
+      <div class="stack">
+        <section class="panel">
+          <div class="row"><h2>Order JSON</h2><button id="copy" type="button" class="quiet">Copy JSON</button></div>
+          <pre id="json" tabindex="0" aria-label="Structured order JSON"></pre>
+        </section>
+        <section class="panel">
+          <h2>Sample menu</h2>
+          <ul id="menu"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
